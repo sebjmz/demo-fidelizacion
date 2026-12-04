@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEMO Avisador de fechas y fidelización · Café Puerto Lento (ficticio)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="demo-kit.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--dk-accent:#2f9e6e;--ink:#1d2b24;--mint:#e6f5ec;--green:#2f9e6e;--line:#cfe5d7;--mute:#5d7267;--paper:#fbfdf9;--rose:#e2557a;--gold:#e8a23a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Space Grotesk",system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:15px;background-image:radial-gradient(#d6eadc 1px,transparent 1px);background-size:18px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;flex-wrap:wrap;gap:.6rem;max-width:1180px;margin:0 auto}
+.top h1{font-size:1.35rem}.top h1 span{font-family:Caveat,cursive;color:var(--green);font-size:1.7rem}
+.top small{color:var(--mute)}
+.rule{display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.45rem .7rem;font-size:14px}
+.rule select{font:600 14px "Space Grotesk";border:1px solid var(--line);border-radius:8px;padding:.2rem .3rem}
+.lay{display:grid;grid-template-columns:300px 1fr 330px;gap:1rem;max-width:1180px;margin:0 auto;padding:0 1rem 5rem}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:1rem}
+h2{font-size:1.02rem;margin-bottom:.7rem;display:flex;align-items:center;gap:.2rem}
+label{display:grid;gap:.2rem;font-size:13px;font-weight:600;margin-bottom:.55rem;color:var(--mute)}
+input,select,textarea{font:15px "Space Grotesk";padding:.55rem .65rem;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.btn{border:0;background:var(--green);color:#fff;border-radius:12px;padding:.7rem 1rem;font:700 15px "Space Grotesk";cursor:pointer;width:100%}
+.btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:.9rem}
+.cal .h{font-size:11px;text-align:center;color:var(--mute);font-weight:700}
+.cal .d{aspect-ratio:1;border-radius:10px;background:var(--paper);border:1px solid #e3efe7;font-size:12px;padding:3px;position:relative;cursor:default}
+.cal .d.today{border:2px solid var(--ink)}
+.cal .d.has{background:var(--mint);cursor:pointer;border-color:var(--green)}
+.cal .d.has:after{content:attr(data-e);position:absolute;bottom:2px;right:3px;font-size:13px}
+.cal .d.out{opacity:.35}
+.list{display:grid;gap:.5rem}
+.it{display:flex;gap:.7rem;align-items:center;border:1.5px solid #e3efe7;border-radius:14px;padding:.6rem .7rem;cursor:pointer;background:#fff;transition:.15s}
+.it:hover{border-color:var(--green)}
+.it.sel{border-color:var(--green);box-shadow:0 0 0 3px rgba(47,158,110,.15)}
+.it .em{font-size:1.5rem}
+.it .n{flex:1}.it .n b{display:block}.it .n small{color:var(--mute)}
+.badge{font-size:12px;font-weight:700;padding:.2rem .5rem;border-radius:999px;background:#fff3dc;color:#8a5a00;white-space:nowrap}
+.badge.hoy{background:var(--rose);color:#fff}
+.badge.sent{background:#dff3e8;color:#1f6d4b}
+.phone{background:#e9e2d8;border-radius:26px;padding:.8rem;border:8px solid #1d2b24;min-height:330px;position:relative}
+.phone .bar{font-size:12px;color:#55606a;text-align:center;margin-bottom:.5rem}
+.bub{background:#dcf8c6;border-radius:14px 14px 14px 3px;padding:.65rem .75rem;font-size:14px;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.1);max-width:95%}
+.bub .tm{display:block;text-align:right;font-size:11px;color:#6b7b70;margin-top:.2rem}
+.mail{background:#fff;border-radius:14px;padding:.8rem;font-size:14px}
+.mail .s{font-weight:700;border-bottom:1px solid #eee;padding-bottom:.4rem;margin-bottom:.5rem}
+.tabs{display:flex;gap:.3rem;margin-bottom:.6rem}.tabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:.4rem;font:600 13px "Space Grotesk";cursor:pointer}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pts{display:flex;align-items:center;gap:.8rem;background:linear-gradient(135deg,#1d2b24,#2f5e47);color:#fff;border-radius:16px;padding:.9rem;margin-top:.8rem}
+.pts b{font-size:1.6rem}.pts small{opacity:.8}
+.lvl{height:8px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;margin-top:.35rem}.lvl i{display:block;height:100%;background:var(--gold)}
+.vars{font-size:12px;color:var(--mute);margin:.3rem 0 .6rem}.vars code{background:var(--mint);padding:.05rem .3rem;border-radius:5px;cursor:pointer}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.9rem}
+.stat div{background:var(--mint);border-radius:12px;padding:.5rem;text-align:center}.stat b{display:block;font-size:1.25rem}.stat small{font-size:11px;color:var(--mute)}
+@media(max-width:1020px){.lay{grid-template-columns:1fr 1fr}.lay>.c1{grid-column:1/-1;order:3}}
+@media(max-width:680px){.lay{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="top">
+ <div><h1>Club <span>Puerto Lento</span></h1><small>Café ficticio en Reñaca · avisador de fechas importantes</small></div>
+ <div class="rule" data-why="anticipacion">Avisar <select id="antes"><option value="0">el mismo día</option><option value="3" selected>3 días antes</option><option value="7">7 días antes</option></select><span class="why-slot"></span></div>
+</div>
+<div class="lay">
+ <div class="card c1">
+  <h2 data-why="agregar">➕ Agregar cliente y fecha <span class="why-slot"></span></h2>
+  <form id="f">
+   <label>Nombre<input id="nNom" required placeholder="Ej: Ignacia"></label>
+   <label>¿Qué fecha?<select id="nTipo"><option value="cumple">🎂 Cumpleaños</option><option value="aniv">💍 Aniversario</option><option value="cliente">⭐ Un año como cliente</option><option value="especial">🎉 Fecha especial</option></select></label>
+   <label>Fecha<input id="nFecha" type="date" required></label>
+   <label>Canal<select id="nCanal"><option value="wa">WhatsApp</option><option value="mail">Correo</option></select></label>
+   <label>Beneficio<select id="nBen"><option>un café de regalo</option><option>20% en tu próxima compra</option><option>una torta individual de regalo</option><option>doble puntos toda la semana</option></select></label>
+   <button class="btn" type="submit">Guardar en la agenda</button>
+  </form>
+  <p style="font-size:12px;color:var(--mute);margin-top:.6rem">Tip: elige una fecha dentro de los próximos días para verla aparecer en el calendario.</p>
+ </div>
+ <div class="card">
+  <div class="stat" data-why="resumen"><div><b id="sProx">0</b><small>próximos 30 días</small></div><div><b id="sHoy">0</b><small>avisar hoy</small></div><div><b id="sEnv">0</b><small>enviados</small></div></div>
+  <h2 data-why="calendario">📅 Próximos 30 días <span class="why-slot"></span></h2>
+  <div class="cal" id="cal"></div>
+  <div class="list" id="list"></div>
+ </div>
+ <div class="card">
+  <h2 data-why="mensaje">💬 Vista previa del mensaje <span class="why-slot"></span></h2>
+  <div class="tabs"><button type="button" data-c="wa" class="on">WhatsApp</button><button type="button" data-c="mail">Correo</button></div>
+  <div class="phone"><div class="bar" id="pBar">Café Puerto Lento</div><div id="prev"></div></div>
+  <label style="margin-top:.7rem">Plantilla (edítala)<textarea id="tpl" rows="4"></textarea></label>
+  <div class="vars">Variables: <code>{nombre}</code> <code>{fecha}</code> <code>{beneficio}</code> <code>{puntos}</code></div>
+  <button class="btn" type="button" id="send">Enviar ahora</button>
+  <p style="margin-top:.5rem"><span class="dk-sim">Simulación · en tu negocio sí se envía por WhatsApp o correo</span></p>
+  <div class="pts" data-why="puntos"><div style="font-size:2rem">☕</div><div style="flex:1"><small id="ptsNom">Puntos</small><div><b id="ptsN">0</b> pts · <span id="ptsLvl"></span></div><div class="lvl"><i id="ptsBar"></i></div><small id="ptsNext"></small></div><span class="why-slot"></span></div>
+ </div>
+</div>
+<script src="demo-kit.js"></script>
+<script>
+window.WHY={
+ anticipacion:{t:"Aviso con anticipación",d:"Avisar 3 o 7 días antes da tiempo de planear: reservar mesa, encargar torta, comprar un regalo. El mismo día sirve para saludar; antes, para vender."},
+ agregar:{t:"La fecha se captura una vez",d:"En la compra, la reserva o el registro al club. Después trabaja sola todos los años, sin que nadie se acuerde."},
+ resumen:{t:"Qué toca hoy",d:"El negocio abre el panel y ve a quién saludar hoy. Sin planillas ni post-its."},
+ calendario:{t:"Calendario de oportunidades",d:"Cada fecha marcada es una razón para que un cliente vuelva. Un cumpleaños con beneficio es de las campañas que mejor responden, porque es personal y oportuna."},
+ mensaje:{t:"Mensaje personal, no masivo",d:"Usa el nombre, la fecha y un beneficio concreto con plazo. “Feliz cumple, Ignacia, te esperamos con un café de regalo esta semana” se responde; un “¡Ofertas!” se ignora."},
+ puntos:{t:"Puntos que se ven",d:"Mostrar cuántos puntos tiene y cuánto le falta para el siguiente nivel es un motivo concreto para volver. El saludo suma puntos de regalo."},
+ lista:{t:"Estado de cada aviso",d:"Pendiente, hoy o enviado: el equipo sabe qué falta y nadie recibe el saludo dos veces."}
+};
+var TIPOS={cumple:["🎂","Cumpleaños"],aniv:["💍","Aniversario"],cliente:["⭐","Un año como cliente"],especial:["🎉","Fecha especial"]};
+function ad(n){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d;}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+var C=[
+ {id:1,n:"Ignacia Rojas",t:"cumple",f:ad(2),c:"wa",b:"un café de regalo",p:420},
+ {id:2,n:"Tomás y Fernanda",t:"aniv",f:ad(5),c:"wa",b:"una torta individual de regalo",p:860},
+ {id:3,n:"Pedro Salinas",t:"cliente",f:ad(9),c:"mail",b:"doble puntos toda la semana",p:1250},
+ {id:4,n:"Carolina Muñoz",t:"cumple",f:ad(0),c:"wa",b:"20% en tu próxima compra",p:180},
+ {id:5,n:"Rodrigo Pinto",t:"cumple",f:ad(16),c:"mail",b:"un café de regalo",p:640},
+ {id:6,n:"Josefa Araya",t:"especial",f:ad(23),c:"wa",b:"20% en tu próxima compra",p:300}
+];
+var TPL={
+ cumple:"¡Feliz cumpleaños, {nombre}! 🎂\nEn Puerto Lento te tenemos {beneficio} para celebrar. Válido hasta 7 días después del {fecha}.\nTienes {puntos} puntos acumulados ☕",
+ aniv:"¡Feliz aniversario, {nombre}! 💍\nSe viene su día ({fecha}). Les guardamos {beneficio} si nos visitan esa semana. ¿Les reservamos mesa?",
+ cliente:"{nombre}, ¡ya cumples un año con nosotros! ⭐\nGracias por cada café. Para celebrarlo: {beneficio}. Tus puntos: {puntos}.",
+ especial:"Hola {nombre} 🎉 Se acerca una fecha especial ({fecha}). Te esperamos con {beneficio}."
+};
+var sel=4,canal="wa",sent={},nextId=10;
+function dias(c){return Math.round((c.f-ad(0))/864e5);}
+function fmt(d){return d.toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});}
+function antes(){return +document.getElementById("antes").value;}
+function lvl(p){return p>=1000?["Oro",2000]:p>=500?["Plata",1000]:["Bronce",500];}
+function txt(c){var t=document.getElementById("tpl").value;return t.replace(/\{nombre\}/g,c.n.split(" y ")[0].split(" ")[0]+(c.t==="aniv"?" y "+(c.n.split(" y ")[1]||""):"")).replace(/\{fecha\}/g,fmt(c.f)).replace(/\{beneficio\}/g,c.b).replace(/\{puntos\}/g,c.p);}
+function render(){
+ var A=antes(),up=C.filter(function(c){var d=dias(c);return d>=0&&d<=30}).sort(function(a,b){return a.f-b.f});
+ document.getElementById("sProx").textContent=up.length;
+ document.getElementById("sHoy").textContent=up.filter(function(c){return dias(c)<=A&&!sent[c.id]}).length;
+ document.getElementById("sEnv").textContent=Object.keys(sent).length;
+ // cal
+ var cal=document.getElementById("cal"),h=["L","M","M","J","V","S","D"].map(function(x){return '<div class="h">'+x+'</div>'}).join("");
+ var start=ad(0),off=(start.getDay()+6)%7;var cells="";for(var i=-off;i<35-off;i++){var d=ad(i),k=iso(d),ev=up.filter(function(c){return iso(c.f)===k});cells+='<div class="d'+(i===0?" today":"")+(i<0||i>30?" out":"")+(ev.length?" has":"")+'" '+(ev.length?'data-e="'+TIPOS[ev[0].t][0]+'" data-id="'+ev[0].id+'"':'')+'>'+d.getDate()+'</div>';}
+ cal.innerHTML=h+cells;cal.querySelectorAll(".has").forEach(function(x){x.onclick=function(){pick(+x.dataset.id)}});
+ document.getElementById("list").innerHTML=up.map(function(c,i){var d=dias(c),b=sent[c.id]?'<span class="badge sent">✓ enviado</span>':(d<=A?'<span class="badge hoy">avisar hoy</span>':'<span class="badge">en '+(d-A)+' día'+(d-A===1?"":"s")+'</span>');return '<div class="it'+(c.id===sel?" sel":"")+'" data-id="'+c.id+'"'+(i===0?' data-why="lista"':'')+'><span class="em">'+TIPOS[c.t][0]+'</span><div class="n"><b>'+DK.esc(c.n)+'</b><small>'+TIPOS[c.t][1]+' · '+(d===0?"hoy":fmt(c.f))+' · '+(c.c==="wa"?"WhatsApp":"correo")+'</small></div>'+b+'</div>';}).join("")||'<p style="color:var(--mute)">Sin fechas en los próximos 30 días.</p>';
+ document.querySelectorAll(".it").forEach(function(x){x.onclick=function(e){if(e.target.classList.contains("dk-dot"))return;pick(+x.dataset.id)}});
+ preview();DK.scan();
+}
+function pick(id){var c=C.find(function(x){return x.id===id});sel=id;canal=c.c;document.getElementById("tpl").value=TPL[c.t];tabs();render();}
+function tabs(){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.c===canal)});}
+function preview(){var c=C.find(function(x){return x.id===sel});if(!c)return;var t=DK.esc(txt(c));var hora=new Date().toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"});
+ document.getElementById("pBar").textContent=canal==="wa"?"Café Puerto Lento · WhatsApp":"Correo de Café Puerto Lento";
+ document.getElementById("prev").innerHTML=canal==="wa"?'<div class="bub">'+t+'<span class="tm">'+hora+(sent[c.id]?" ✓✓":"")+'</span></div>':'<div class="mail"><div class="s">'+TIPOS[c.t][0]+' '+TIPOS[c.t][1]+': tenemos algo para ti</div><div style="white-space:pre-wrap">'+t+'</div><div style="margin-top:.7rem"><span style="background:var(--green);color:#fff;padding:.4rem .7rem;border-radius:8px;font-size:13px">Usar mi beneficio</span></div></div>';
+ var L=lvl(c.p);document.getElementById("ptsNom").textContent="Puntos de "+c.n.split(" ")[0];document.getElementById("ptsN").textContent=c.p;document.getElementById("ptsLvl").textContent="nivel "+L[0];document.getElementById("ptsBar").style.width=Math.min(100,c.p/L[1]*100)+"%";document.getElementById("ptsNext").textContent=c.p>=1000?"Nivel máximo · café gratis cada 10 compras":"Le faltan "+(L[1]-c.p)+" pts para el siguiente nivel";
+ document.getElementById("send").textContent=sent[c.id]?"✓ Enviado (enviar de nuevo)":"Enviar ahora a "+c.n.split(" ")[0];}
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){canal=b.dataset.c;tabs();preview();}});
+document.getElementById("tpl").oninput=preview;
+document.querySelectorAll(".vars code").forEach(function(c){c.onclick=function(){var t=document.getElementById("tpl");t.value+=" "+c.textContent;preview();}});
+document.getElementById("antes").onchange=function(){render();DK.toast("Regla cambiada: los avisos salen "+this.options[this.selectedIndex].text);};
+document.getElementById("send").onclick=function(){var c=C.find(function(x){return x.id===sel});if(!sent[c.id]){c.p+=50;}sent[c.id]=1;render();DK.toast("📨 Mensaje enviado a "+DK.esc(c.n)+" por "+(canal==="wa"?"WhatsApp":"correo")+" · +50 pts de regalo · <i>simulación</i>");};
+document.getElementById("nFecha").value=iso(ad(4));
+document.getElementById("f").onsubmit=function(e){e.preventDefault();var v=document.getElementById("nFecha").value.split("-");var f=new Date(+v[0],+v[1]-1,+v[2]);
+ // fechas recurrentes: se proyecta al próximo aniversario
+ var y=ad(0).getFullYear();var nx=new Date(y,f.getMonth(),f.getDate());if(nx<ad(0))nx=new Date(y+1,f.getMonth(),f.getDate());
+ var c={id:nextId++,n:document.getElementById("nNom").value.trim(),t:document.getElementById("nTipo").value,f:nx,c:document.getElementById("nCanal").value,b:document.getElementById("nBen").value,p:100};
+ C.push(c);this.reset();document.getElementById("nFecha").value=iso(ad(4));pick(c.id);
+ DK.toast(dias(c)<=30?"Guardado ✓ · aparece en el calendario y en la lista":"Guardado ✓ · se repite cada año; faltan "+dias(c)+" días");};
+document.getElementById("tpl").value=TPL.cumple;render();
+</script>
+</body>
+</html>
